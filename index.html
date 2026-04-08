@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIエージェント完全ガイド（やさしい版）</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Segoe UI',sans-serif;background:linear-gradient(135deg,#f0f4ff,#faf5ff);min-height:100vh;color:#1e293b;line-height:1.8;}
+.header{background:#fff;border-bottom:1px solid #e2e8f0;padding:14px 20px;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.06);display:flex;align-items:center;justify-content:space-between;}
+.header h1{font-size:17px;font-weight:800;}
+.header p{font-size:11px;color:#94a3b8;margin-top:1px;}
+.mbtn{display:none;background:#f1f5f9;border:none;padding:8px 14px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;}
+.wrap{display:flex;max-width:1100px;margin:0 auto;}
+.side{width:260px;flex-shrink:0;background:#fff;border-right:1px solid #e2e8f0;padding:10px;position:sticky;top:54px;height:calc(100vh - 54px);overflow-y:auto;}
+.nb{width:100%;text-align:left;background:none;border:2px solid transparent;border-radius:14px;padding:11px 13px;cursor:pointer;display:flex;align-items:flex-start;gap:10px;transition:.15s;margin-bottom:4px;font-family:inherit;}
+.nb:hover{background:#f8fafc;}
+.nb.on{background:#eef2ff;border-color:#c7d2fe;}
+.nb .ic{font-size:22px;flex-shrink:0;}
+.nb .la{font-size:13px;font-weight:700;color:#1e293b;display:block;}
+.nb .su{font-size:11px;color:#94a3b8;display:block;margin-top:1px;}
+.mn{flex:1;padding:24px;min-width:0;}
+.sh{display:flex;align-items:center;gap:14px;margin-bottom:22px;}
+.sh .bi{font-size:38px;}
+.sh h2{font-size:22px;font-weight:800;}
+.sh .ss{font-size:13px;color:#94a3b8;}
+
+/* Components */
+.bx{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;margin-bottom:16px;}
+.cbx{border-radius:16px;padding:20px;margin-bottom:16px;border:1px solid;}
+.bx h3,.cbx h3{font-size:16px;font-weight:800;margin-bottom:8px;}
+.bx p,.cbx p{font-size:14px;color:#475569;}
+b,.bold{font-weight:700;}
+.sm{font-size:13px;}
+.xs{font-size:12px;color:#64748b;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.mi{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;}
+.mi .tt{font-size:13px;font-weight:700;margin-bottom:4px;}
+.mi .dd{font-size:12px;color:#64748b;line-height:1.6;}
+.mi .tg{font-size:11px;background:#eef2ff;color:#4338ca;padding:3px 8px;border-radius:6px;font-weight:700;display:inline-block;margin-bottom:8px;}
+.tree{background:#1e293b;border-radius:16px;padding:20px;font-family:'SF Mono',Menlo,monospace;font-size:13px;overflow-x:auto;margin-bottom:16px;}
+.tl{display:flex;gap:8px;line-height:1.9;}
+.tl .fn{color:#86efac;} .tl .fd{color:#fde68a;font-weight:700;} .tl .fc{color:#64748b;font-size:11px;margin-left:8px;}
+
+/* Bar */
+.bw{background:#e2e8f0;border-radius:99px;height:44px;position:relative;overflow:hidden;margin-bottom:16px;}
+.bf{height:100%;border-radius:99px;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;transition:width .7s ease,background .4s;}
+.bf span{color:#fff;font-size:12px;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.3);}
+.bm{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;color:#94a3b8;}
+.sbs{display:flex;gap:8px;flex-wrap:wrap;}
+.sb{padding:8px 16px;border-radius:10px;font-size:13px;font-weight:700;border:none;cursor:pointer;transition:.15s;font-family:inherit;}
+.sb.on{background:#4f46e5;color:#fff;} .sb:not(.on){background:#f1f5f9;color:#64748b;}
+
+/* Flow */
+.fs{border-radius:12px;padding:14px;margin-bottom:10px;display:flex;align-items:flex-start;gap:12px;border:1px solid;}
+.fn2{background:#fff;border:1px solid #e2e8f0;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0;}
+.fb{font-size:11px;background:#fff;padding:2px 8px;border-radius:6px;font-weight:700;border:1px solid #e2e8f0;display:inline-block;margin-right:6px;}
+
+/* Tabs */
+.tbs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.tb{display:flex;align-items:center;gap:6px;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;border:2px solid #e2e8f0;background:#fff;cursor:pointer;transition:.15s;font-family:inherit;}
+.tb .ti{font-size:18px;}
+.tb.c0{background:#3b82f6;color:#fff;border-color:#3b82f6;}
+.tb.c1{background:#22c55e;color:#fff;border-color:#22c55e;}
+.tb.c2{background:#f97316;color:#fff;border-color:#f97316;}
+.tb.c3{background:#a855f7;color:#fff;border-color:#a855f7;}
+.tp{background:#fff;border:2px solid #e2e8f0;border-radius:16px;overflow:hidden;}
+.th{padding:14px 20px;color:#fff;display:flex;align-items:center;gap:10px;}
+.th .hi{font-size:26px;} .th .hn{font-size:18px;font-weight:800;} .th .hm{margin-left:auto;font-size:12px;opacity:.85;}
+.tb2{padding:20px;}
+.fd2{margin-bottom:16px;}
+.fl{font-size:11px;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;}
+.ft{font-size:14px;color:#475569;line-height:1.7;}
+.tb2 pre{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;font-size:12px;font-family:'SF Mono',Menlo,monospace;white-space:pre-wrap;color:#475569;margin-top:6px;}
+
+/* Timeline */
+.ti2{background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;margin-bottom:12px;}
+.ti2h{padding:10px 16px;color:#fff;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;}
+.ti2h .yr{font-size:11px;opacity:.8;}
+.ti2b{padding:14px 16px;}
+.ti2b .d{font-size:14px;font-weight:700;} .ti2b .m{font-size:12px;color:#94a3b8;margin-top:4px;}
+.arr{text-align:center;color:#cbd5e1;font-size:18px;margin:-4px 0;position:relative;z-index:1;}
+
+/* Phase */
+.ph2{border-radius:14px;padding:18px;margin-bottom:12px;border:1px solid;}
+.ph2 .p1{font-size:11px;font-weight:800;color:#94a3b8;} .ph2 .p2{font-weight:800;font-size:15px;margin:2px 0;}
+.ph2 .p3{font-size:22px;font-weight:800;color:#1e293b;margin-bottom:4px;} .ph2 .p4{font-size:13px;color:#64748b;line-height:1.7;}
+.ph2 .p5{float:right;font-size:11px;background:#fff;padding:3px 10px;border-radius:6px;font-weight:700;border:1px solid #e2e8f0;}
+
+/* Comp */
+.cp{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:8px;}
+.cp .c1{font-weight:700;font-size:14px;margin-bottom:4px;} .cp .c2{font-size:12px;color:#64748b;margin-bottom:4px;} .cp .c3{font-size:12px;color:#dc2626;font-weight:600;}
+
+.foot{margin-top:32px;padding-top:16px;border-top:1px solid #e2e8f0;text-align:center;font-size:11px;color:#cbd5e1;}
+.ib{border-radius:12px;padding:16px;margin-bottom:12px;border:1px solid;}
+.lev{border-radius:12px;padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;gap:14px;border:1px solid;flex-wrap:wrap;}
+.lev .lv{font-size:11px;font-weight:800;opacity:.55;width:56px;flex-shrink:0;}
+.lev .nm{font-weight:800;font-size:14px;} .lev .dc{font-size:12px;opacity:.65;margin-left:auto;}
+
+@media(max-width:768px){
+  .mbtn{display:block;}
+  .side{display:none;position:fixed;top:54px;left:0;right:0;bottom:0;width:100%;z-index:90;height:auto;}
+  .side.open{display:block;}
+  .mn{padding:14px;}
+  .g2,.g3{grid-template-columns:1fr;}
+  .lev .dc{display:none;}
+  .sh h2{font-size:18px;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>AIエージェント完全ガイド</h1>
+    <p>専門用語なし・誰でもわかるバージョン</p>
+  </div>
+  <button class="mbtn" onclick="document.getElementById('side').classList.toggle('open')">☰ メニュー</button>
+</div>
+
+<div class="wrap">
+  <nav class="side" id="side"></nav>
+  <main class="mn" id="mn"></main>
+</div>
+
+<script>
+const S=[
+  {id:'overview',ic:'🗺️',t:'全体マップ',s:'ここで学べること一覧'},
+  {id:'claude-md',ic:'📄',t:'設定ファイルって何？',s:'AIに「いつものルール」を覚えさせる'},
+  {id:'file-structure',ic:'📁',t:'フォルダの作り方',s:'AI秘書の「部屋」を整える'},
+  {id:'token',ic:'🧠',t:'AIの記憶の限界',s:'なぜAIは忘れるのか？'},
+  {id:'multi-agent',ic:'👥',t:'AI軍団を動かす',s:'必要な時だけ動く仕組み'},
+  {id:'harness',ic:'🔧',t:'AIを制御する4つの道具',s:'暴走させない仕組み'},
+  {id:'evolution',ic:'📈',t:'技術の進化の歴史',s:'指示の時代 → 放置の時代へ'},
+  {id:'business',ic:'💼',t:'ビジネスにするには',s:'サービスとして売る方法'},
+  {id:'competitors',ic:'🌍',t:'ライバル企業マップ',s:'海外の似た会社と差別化'},
+];
+let A='overview',TS=0,HT=0;
+function nav(id){A=id;document.getElementById('side').classList.remove('open');R();}
+function sTS(n){TS=n;R();}
+function sHT(n){HT=n;R();}
+function R(){
+  document.getElementById('side').innerHTML=S.map(s=>`<button class="nb ${A===s.id?'on':''}" onclick="nav('${s.id}')"><span class="ic">${s.ic}</span><div><span class="la">${s.t}</span><span class="su">${s.s}</span></div></button>`).join('');
+  const c=S.find(s=>s.id===A);
+  document.getElementById('mn').innerHTML=`<div class="sh"><span class="bi">${c.ic}</span><div><h2>${c.t}</h2><div class="ss">${c.s}</div></div></div>${G(A)}<div class="foot">Elefant AIエージェントガイド — 2026.04</div>`;
+}
+function G(id){
+  switch(id){
+    case 'overview': return P1();
+    case 'claude-md': return P2();
+    case 'file-structure': return P3();
+    case 'token': return P4();
+    case 'multi-agent': return P5();
+    case 'harness': return P6();
+    case 'evolution': return P7();
+    case 'business': return P8();
+    case 'competitors': return P9();
+  }
+}
+
+// ── 1. 全体マップ ──
+function P1(){
+  const L=[
+    {l:'LEVEL 7',n:'ビジネスにする',d:'サービスとして売る',bg:'#fffbeb',bc:'#fcd34d',c:'#92400e'},
+    {l:'LEVEL 6',n:'「やりたいこと」だけ伝える',d:'細かい指示は不要に',bg:'#fef2f2',bc:'#fca5a5',c:'#991b1b'},
+    {l:'LEVEL 5',n:'放置しても勝手に動く',d:'数日〜数週間の自動運転',bg:'#fff7ed',bc:'#fdba74',c:'#9a3412'},
+    {l:'LEVEL 4',n:'AIを暴走させない仕組み',d:'安全装置・品質チェック・自己改善',bg:'#faf5ff',bc:'#d8b4fe',c:'#6b21a8'},
+    {l:'LEVEL 3',n:'AI軍団を編成する',d:'必要な時だけ必要な数を動かす',bg:'#eff6ff',bc:'#93c5fd',c:'#1e40af'},
+    {l:'LEVEL 2',n:'記憶の管理とフォルダ整理',d:'忘れない工夫・節約する工夫',bg:'#f0fdf4',bc:'#86efac',c:'#166534'},
+    {l:'LEVEL 1',n:'AIに「いつものルール」を教える',d:'設定ファイルの基礎',bg:'#f8fafc',bc:'#cbd5e1',c:'#334155'},
+  ];
+  return `
+    <div class="bx"><p style="font-size:15px">このガイドでは、AIを「自分専用の秘書チーム」として使いこなすための<b>9つのテーマ</b>を解説しています。<br>左のメニューから気になる項目をタップしてください。</p></div>
+    <div class="cbx" style="background:linear-gradient(135deg,#eef2ff,#faf5ff);border-color:#c7d2fe;padding:20px;">
+      <h3 style="color:#312e81;">学ぶ順番（下から上へ積み上がる）</h3>
+      <p class="xs" style="margin-bottom:12px;">下の基礎ができていないと上が成り立ちません。ゲームのレベルアップと同じです。</p>
+      ${L.map(l=>`<div class="lev" style="background:${l.bg};border-color:${l.bc};color:${l.c}"><span class="lv">${l.l}</span><span class="nm">${l.n}</span><span class="dc">${l.d}</span></div>`).join('')}
+    </div>`;
+}
+
+// ── 2. 設定ファイル ──
+function P2(){
+  return `
+    <div class="cbx" style="background:#eff6ff;border-color:#bfdbfe;">
+      <h3 style="color:#1e3a8a;">「CLAUDE.md」= AIへの"いつものお願いメモ"</h3>
+      <p>プロジェクトのフォルダに置いておく<b>テキストファイル</b>です。AIが起動するたびに<b>最初に自動で読んでくれる</b>ので、毎回「日本語で答えてね」「Reactを使ってね」と言わなくてよくなります。</p>
+      <p style="margin-top:8px;">たとえると、<b>新人社員に渡す業務マニュアル</b>のようなもの。一度書いておけば、毎朝同じ説明をしなくて済みます。</p>
+    </div>
+
+    <div class="bx" style="background:#f8fafc;">
+      <h3>中身のイメージ（こんな感じで書く）</h3>
+      <div style="background:#1e293b;border-radius:12px;padding:16px;font-family:monospace;font-size:13px;color:#94a3b8;line-height:2;margin-top:10px;">
+        <div style="color:#60a5fa;"># このプロジェクトのルール</div>
+        <div style="color:#94a3b8;margin-top:4px;">## 基本</div>
+        <div style="color:#e2e8f0;">- 常に日本語で返事してね</div>
+        <div style="color:#e2e8f0;">- エラーが出たら原因も教えてね</div>
+        <div style="color:#94a3b8;margin-top:4px;">## 使っている技術</div>
+        <div style="color:#e2e8f0;">- React + TypeScript</div>
+        <div style="color:#94a3b8;margin-top:4px;">## テストの仕方</div>
+        <div style="color:#e2e8f0;">- npm run test で実行</div>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;font-weight:800;margin:20px 0 12px;">3つの置き場所（優先順位あり）</h3>
+
+    <div class="cbx" style="background:#f0fdf4;border-color:#86efac;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;">
+      <div style="font-size:28px;">🌍</div>
+      <div style="flex:1;min-width:200px;">
+        <div style="font-weight:800;color:#166534;">① 全プロジェクト共通のルール</div>
+        <p class="xs">「いつも日本語で」「エラーは丁寧に説明して」など、<b>どのプロジェクトでも守ってほしいこと</b>を書く。パソコン全体に1つだけ置く。</p>
+      </div>
+    </div>
+    <div class="cbx" style="background:#fefce8;border-color:#fde047;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;">
+      <div style="font-size:28px;">📂</div>
+      <div style="flex:1;min-width:200px;">
+        <div style="font-weight:800;color:#854d0e;">② このプロジェクトだけのルール</div>
+        <p class="xs">「Reactを使ってる」「テストはこのコマンド」など、<b>そのプロジェクト特有のこと</b>を書く。プロジェクトごとに1つ。</p>
+      </div>
+    </div>
+    <div class="cbx" style="background:#fef2f2;border-color:#fca5a5;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;">
+      <div style="font-size:28px;">📄</div>
+      <div style="flex:1;min-width:200px;">
+        <div style="font-weight:800;color:#991b1b;">③ フォルダ単位のルール</div>
+        <p class="xs">「このフォルダはAPI関連だけ」など、<b>さらに細かい指定</b>。必要な時だけ作ればOK。</p>
+      </div>
+    </div>
+
+    <div class="ib" style="background:#f8fafc;border-color:#e2e8f0;">
+      <p class="sm">💡 <b>コツ：</b>②と③が①と矛盾したら、②③が優先されます。最初は<b>「/init」と入力するだけ</b>でAIが自動で作ってくれるので、そこから育てるのがおすすめ。</p>
+    </div>`;
+}
+
+// ── 3. フォルダ構造 ──
+function P3(){
+  const T=[
+    [0,'📂','ai-assistant/',1,'AIの「家」（ここを開いて使う）'],
+    [1,'📄','CLAUDE.md',0,'ルールブック（一番大事）'],
+    [1,'👤','SOUL.md',0,'AIの性格を決めるファイル'],
+    [1,'📋','AGENTS.md',0,'仕事の進め方マニュアル'],
+    [1,'🧠','MEMORY.md',0,'AIの長期メモ帳'],
+    [1,'💰','TOKEN.md',0,'記憶の節約ルール'],
+    [1,'💓','HEARTBEAT.md',0,'定期的にやること一覧'],
+    [1,'📂','.claude/',1,'AI専用の道具箱'],
+    [2,'📂','skills/',1,'得意技の一覧（超重要！）'],
+    [3,'📝','毎日チェック/SKILL.md',0,'朝の定例作業'],
+    [3,'📝','調査/SKILL.md',0,'リサーチのやり方'],
+    [3,'📝','記憶の整理/SKILL.md',0,'メモリの節約術'],
+    [1,'📂','自分専用メモ/',1,'自由に追加OK！'],
+    [2,'💡','アイデア帳.md',0,'思いつきを貯める'],
+    [2,'📏','個人ルール.md',0,'自分だけの決まり'],
+  ];
+  return `
+    <div class="bx">
+      <p>AIを「常駐秘書」として使うには、<b>AIの"部屋"（フォルダ）を整えてあげる</b>必要があります。<br>人間の部屋と同じで、整理されていると仕事が早くなります。自分で考えた新しいファイルも<b>自由に追加OK</b>です。</p>
+    </div>
+
+    <div class="tree">${T.map(t=>`<div class="tl" style="padding-left:${t[0]*20}px"><span>${t[1]}</span> <span class="${t[3]?'fd':'fn'}">${t[2]}</span><span class="fc">← ${t[4]}</span></div>`).join('')}</div>
+
+    <h3 style="font-size:16px;font-weight:800;margin:16px 0 12px;">各ファイルの役割（かんたん解説）</h3>
+    <div class="g2">
+      ${[
+        ['SOUL.md','AIの性格設定','「丁寧に話す」「冗談を言う」など、AIの人柄を決める'],
+        ['AGENTS.md','仕事の進め方','「まず計画→次に実行→最後に報告」のようなルール'],
+        ['MEMORY.md','長期メモ帳','「前にこう決めた」「これは失敗した」など、忘れたくないことを書く'],
+        ['TOKEN.md','節約ルール','AIの記憶を無駄遣いしないためのルール（後で詳しく説明）'],
+        ['HEARTBEAT.md','定期タスク','「毎朝9時にメールチェック」のような繰り返しの仕事'],
+        ['skills/','得意技フォルダ','「調査」「報告書作成」など、AIの専門スキルを入れる場所'],
+      ].map(r=>`<div class="mi"><span class="tg">${r[0]}</span><div class="tt">${r[1]}</div><div class="dd">${r[2]}</div></div>`).join('')}
+    </div>`;
+}
+
+// ── 4. トークン（記憶） ──
+function P4(){
+  const ST=[
+    {t:'① 最初（空っぽ）',u:0,d:'AIが起動したばかり。ルールブック（CLAUDE.md）だけ読んだ状態。まだたっぷり余裕があります。',c:'#4ade80'},
+    {t:'② 作業中（溜まってきた）',u:60,d:'会話や作業結果がどんどん溜まり、記憶の60%を使用。まだ大丈夫です。',c:'#facc15'},
+    {t:'③ もうすぐ満杯！',u:90,d:'90%到達！AIが自動で「古い記憶を要約して短くする」処理を開始。これが「圧縮」です。',c:'#fb923c'},
+    {t:'④ 圧縮後（スッキリ）',u:40,d:'圧縮で40%まで減りました。ただし、細かい内容は「ざっくりした要約」に変わっているので、詳細を忘れているリスクがあります。',c:'#60a5fa'},
+    {t:'⑤ また溜まる → 圧縮 → 忘れる…',u:85,d:'この繰り返しで記憶はどんどん劣化します。だから大きな仕事は「分割」が必須！',c:'#f87171'},
+  ];
+  const s=ST[TS];
+  return `
+    <div class="cbx" style="background:#eef2ff;border-color:#c7d2fe;">
+      <h3 style="color:#312e81;">AIの「記憶容量」は有限です</h3>
+      <p>AIには<b>一度に覚えていられる量の上限</b>があります（今は約100万単語分）。<br>人間でいうと「机の上に置ける書類の量」のようなもの。机がいっぱいになると、古い書類を捨てるか要約するしかありません。</p>
+      <p style="margin-top:8px;font-size:13px;color:#64748b;">※「トークン」＝AIが数える言葉の単位。日本語1文字 ≒ 1〜3トークンくらい。</p>
+    </div>
+
+    <div class="bx">
+      <h3>${s.t}</h3>
+      <p style="margin-bottom:14px;">${s.d}</p>
+      <div class="bw"><div class="bf" style="width:${Math.max(s.u,5)}%;background:${s.c};"><span>${s.u}%</span></div><span class="bm">/ 100%（上限）</span></div>
+      <div class="sbs">${ST.map((_,i)=>`<button class="sb ${TS===i?'on':''}" onclick="sTS(${i})">Step ${i+1}</button>`).join('')}</div>
+    </div>
+
+    <div class="cbx" style="background:#fffbeb;border-color:#fcd34d;">
+      <h3 style="color:#92400e;">記憶に入りきらない大仕事はどうする？</h3>
+      <p style="margin-bottom:12px;">たとえば「100万単語分 × 3倍 = 300万単語分」の仕事は、1つのAIでは無理。<br><b>仕事を分けて、複数のAIに振り分ける</b>ことで解決します。</p>
+      <div class="g3">
+        <div class="mi" style="text-align:center;"><div style="font-size:32px;margin-bottom:4px;">👨‍💼</div><div class="tt">リーダーAI</div><div class="dd">大きな仕事を5つに分割</div></div>
+        <div class="mi" style="text-align:center;"><div style="font-size:32px;margin-bottom:4px;">👷‍♂️</div><div class="tt">担当AI × 5体</div><div class="dd">それぞれが自分の分を処理</div></div>
+        <div class="mi" style="text-align:center;"><div style="font-size:32px;margin-bottom:4px;">🏁</div><div class="tt">結果をまとめる</div><div class="dd">リーダーが全部合体させて完成</div></div>
+      </div>
+    </div>`;
+}
+
+// ── 5. マルチエージェント ──
+function P5(){
+  return `
+    <div class="cbx" style="background:#faf5ff;border-color:#d8b4fe;">
+      <h3 style="color:#6b21a8;">5,000人の社員がいる会社を想像してください</h3>
+      <p>全員を毎日出社させたら大赤字ですよね。でも<b>「今日はこの10人だけ出勤して」</b>と必要な人だけ呼ぶなら現実的です。<br>AIも同じ。5,000体分の「設計図」だけ持っておいて、必要な時に必要な数だけ起動する仕組みです。</p>
+    </div>
+
+    <div class="bx">
+      <h3 style="margin-bottom:14px;">仕事の流れ（5ステップ）</h3>
+      ${[
+        {n:'1',a:'あなた',act:'仕事を依頼する',d:'例：「新しいアプリの市場調査をして」',bg:'#eff6ff',bc:'#93c5fd'},
+        {n:'2',a:'リーダーAI',act:'名簿を見て最適メンバーを選ぶ',d:'5,000体の名簿（後で説明する「Registry」）から10体を厳選',bg:'#f0fdf4',bc:'#86efac'},
+        {n:'3',a:'リーダーAI',act:'「やれ」とだけ短く指示',d:'余計な説明なし → 記憶の節約になる',bg:'#fefce8',bc:'#fde047'},
+        {n:'4',a:'選ばれた10体',act:'本格的に作業開始',d:'それぞれが独立した「自分だけの記憶」を使って作業',bg:'#fff7ed',bc:'#fdba74'},
+        {n:'5',a:'作業完了',act:'結果を集めて → 待機状態に戻る',d:'使っていないAIは電気代ゼロ（記憶も消費しない）',bg:'#faf5ff',bc:'#d8b4fe'},
+      ].map(f=>`<div class="fs" style="background:${f.bg};border-color:${f.bc};"><div class="fn2">${f.n}</div><div style="flex:1;"><span class="fb">${f.a}</span><b style="font-size:14px;">${f.act}</b><div class="xs" style="margin-top:4px;">${f.d}</div></div></div>`).join('')}
+    </div>
+
+    <h3 style="font-size:16px;font-weight:800;margin:20px 0 12px;">2つの「チームの組み方」</h3>
+    <div class="g2">
+      <div class="cbx" style="background:#eff6ff;border-color:#93c5fd;">
+        <h3 style="color:#1e40af;font-size:15px;">🏃 一時チーム</h3>
+        <p class="xs">リーダーAIの中で一時的に助っ人を呼ぶ。<b>軽くて速い</b>が、独立性は低い。</p>
+        <div class="xs" style="color:#2563eb;font-weight:700;margin-top:8px;">向いている仕事 → 簡単な調べものを同時にやりたい時</div>
+      </div>
+      <div class="cbx" style="background:#faf5ff;border-color:#d8b4fe;">
+        <h3 style="color:#6b21a8;font-size:15px;">🏢 独立チーム</h3>
+        <p class="xs">完全に別々のAIとして起動。それぞれ100万単語分の記憶あり。<b>本格的なチーム作業向き</b>。</p>
+        <div class="xs" style="color:#7c3aed;font-weight:700;margin-top:8px;">向いている仕事 → CEO・CFO・COOのような役割分担</div>
+      </div>
+    </div>
+
+    <div class="ib" style="background:#fef2f2;border-color:#fca5a5;margin-top:4px;">
+      <h3 style="color:#991b1b;font-size:15px;margin-bottom:8px;">パソコン1台での限界</h3>
+      <div class="g3" style="text-align:center;">
+        <div class="mi"><div style="font-size:28px;">✅</div><div class="tt">10〜30体</div><div class="dd">快適に動く</div></div>
+        <div class="mi"><div style="font-size:28px;">⚠️</div><div class="tt">30〜50体</div><div class="dd">ネット上のサーバー推奨</div></div>
+        <div class="mi"><div style="font-size:28px;">❌</div><div class="tt">5,000体同時</div><div class="dd">パソコンでは絶対無理</div></div>
+      </div>
+    </div>`;
+}
+
+// ── 6. ハーネス4部品 ──
+function P6(){
+  const P=[
+    {n:'名簿（Registry）',ic:'📒',co:'#3b82f6',
+     eg:'馬の例え',met:'社員名簿',
+     what:'5,000体すべてのAIの<b>「名前・得意なこと・キーワード」を書いた一覧表</b>（JSONファイル）。',
+     why:'5,000人分の履歴書を毎回全部読むのは時間の無駄。<b>要点だけまとめた名簿</b>を使えば、最適な人をすぐ見つけられます。',
+     how:'リーダーAIが名簿を見て「この仕事には山田さんと佐藤さんが最適だ」と判断して、その2人だけ呼び出します。',
+     ex:'{\n  "名前": "財務担当AI #421",\n  "得意なこと": ["予算分析", "コスト削減"],\n  "キーワード": ["お金", "予算", "経費"]\n}'},
+    {n:'自動チェック（Hooks）',ic:'🪝',co:'#22c55e',
+     eg:'馬の例え',met:'自動ブレーキ',
+     what:'AIが<b>特定の行動をした瞬間に、自動でチェックが走る仕組み</b>。工場の品質検査ラインのようなもの。',
+     why:'人間が24時間見張れないので、<b>「やばいことをしたら自動で止まる」</b>仕組みが必要です。',
+     how:'「ファイルを変えた直後 → 自動で文法チェック」「パスワードを書こうとした → 自動でブロック」など。',
+     ex:'ファイル編集した瞬間 → 自動で品質チェック\nパスワードを書こうとした → 自動でブロック\n記憶が圧縮された後 → 大事なメモを自動で再読み込み\nコードを保存する前 → 自動でテスト実行'},
+    {n:'品質検査官（Evaluator）',ic:'🔍',co:'#f97316',
+     eg:'馬の例え',met:'上司のダブルチェック',
+     what:'「作る担当」とは別に、<b>「出来栄えをチェックする専門AI」</b>を用意すること。',
+     why:'AIは自分の作ったものを「完璧！」と思いがち。<b>別の目でチェック</b>すると、ミスが大幅に減ります。自分で書いた文章の誤字に気づけないのと同じ。',
+     how:'作るAI → 作品完成 → 検査AI「ここダメ、やり直し」→ 作るAI修正 → 検査AI「OK」→ 納品。',
+     ex:'作るAI   → レポートを書く\n検査AI   → 「数字が間違ってる」「結論が弱い」\n作るAI   → 修正して再提出\n検査AI   → 「OK、合格！」→ あなたに納品'},
+    {n:'自己改善（Meta-Harness）',ic:'🔄',co:'#a855f7',
+     eg:'馬の例え',met:'反省ノートから学ぶ仕組み',
+     what:'上の3つ（名簿・自動チェック・品質検査）の<b>ルール自体を、AIが自動で見直して改善する</b>仕組み。',
+     why:'最初に作ったルールは時間が経つと古くなる。<b>「このルールのせいでミスが増えてるから変えよう」</b>とAI自身が判断できると、どんどん賢くなります。',
+     how:'過去のミスを分析 →「このパターンで失敗が多い」と発見 → ルールを自動更新 → 次からミスが減る。',
+     ex:'過去1ヶ月のミスを分析\n→「日付フォーマットの間違いが15回」と発見\n→ ルールブックに「日付は必ずYYYY/MM/DD」を追加\n→ 翌月から日付ミスがゼロに'},
+  ];
+  const p=P[HT];
+  return `
+    <div class="bx">
+      <h3>AIを暴走させない「4つの道具」</h3>
+      <p>AIは賢いですが、放っておくと間違えたり、無駄に動いたりします。<br><b>馬（AI）に手綱・鞍・ブレーキをつけて安全に走らせる</b>ための道具が以下の4つです。</p>
+    </div>
+
+    <div class="tbs">${P.map((pt,i)=>`<button class="tb ${HT===i?'c'+i:''}" onclick="sHT(${i})"><span class="ti">${pt.ic}</span>${pt.n}</button>`).join('')}</div>
+
+    <div class="tp">
+      <div class="th" style="background:${p.co};"><span class="hi">${p.ic}</span><span class="hn">${p.n}</span><span class="hm">たとえ → 「${p.met}」</span></div>
+      <div class="tb2">
+        <div class="fd2"><div class="fl">これは何？</div><div class="ft">${p.what}</div></div>
+        <div class="fd2"><div class="fl">なぜ必要？</div><div class="ft">${p.why}</div></div>
+        <div class="fd2"><div class="fl">どう動く？</div><div class="ft">${p.how}</div></div>
+        <div class="fd2"><div class="fl">具体例</div><pre>${p.ex}</pre></div>
+      </div>
+    </div>`;
+}
+
+// ── 7. 進化の歴史 ──
+function P7(){
+  const E=[
+    {yr:'2022〜2024',n:'「上手にお願いする」時代',d:'AIに正しい聞き方を工夫する。「○○してください」の書き方を研究。',m:'「右に曲がれ！」と馬に叫ぶ段階',g:'linear-gradient(135deg,#9ca3af,#6b7280)'},
+    {yr:'2025',n:'「情報を整えて渡す」時代',d:'ルールブック（CLAUDE.md）を作り、AIに必要な情報を事前に整理して渡す。',m:'「道路は左側通行、速度は60km以下」と書いた看板を立てる',g:'linear-gradient(135deg,#60a5fa,#3b82f6)'},
+    {yr:'2026（今）',n:'「安全装置をつける」時代',d:'名簿・自動チェック・品質検査・自己改善の4つの道具でAIを制御。',m:'手綱・鞍・自動ブレーキ・GPSを全部つける',g:'linear-gradient(135deg,#a78bfa,#7c3aed)'},
+    {yr:'2026年後半〜',n:'「指揮者がまとめる」時代',d:'複数のAIチームを、指揮者AIが動的に組み替えて最適化。',m:'オーケストラの指揮者が複数の馬を同時に操る',g:'linear-gradient(135deg,#fb923c,#ea580c)'},
+    {yr:'近い将来',n:'「放置しても勝手に動く」時代',d:'数日〜数週間、人間がほぼ見なくてもAIが自律的に仕事を続ける。',m:'馬が自分でエサを食べ、休憩し、道を修正しながら走り続ける',g:'linear-gradient(135deg,#f87171,#dc2626)'},
+    {yr:'近い将来',n:'「やりたいこと」だけ伝える時代',d:'「売上を2倍にしたい」とだけ言えば、AIが計画から実行まで全部やる。',m:'「東京に行きたい」と言うだけで、馬が最適ルートで勝手に到着する',g:'linear-gradient(135deg,#fbbf24,#d97706)'},
+  ];
+  return `
+    <div class="bx">
+      <p>AIとの付き合い方は年々進化しています。<b>「人間がやること」がどんどん減り、「AIが自分で考えること」が増える</b>方向に進んでいます。</p>
+    </div>
+    ${E.map((e,i)=>`
+      <div class="ti2">
+        <div class="ti2h" style="background:${e.g};"><span>${e.n}</span><span class="yr">${e.yr}</span></div>
+        <div class="ti2b"><div class="d">${e.d}</div><div class="m">🐴 馬の例え: ${e.m}</div></div>
+      </div>
+      ${i<E.length-1?'<div class="arr">▼</div>':''}
+    `).join('')}
+
+    <div class="cbx" style="background:#eef2ff;border-color:#c7d2fe;margin-top:16px;">
+      <h3 style="color:#312e81;">最後の2つの違い</h3>
+      <div class="g2" style="margin-top:10px;">
+        <div class="mi" style="border-left:4px solid #dc2626;">
+          <div class="tt" style="color:#dc2626;">放置しても動く仕組み</div>
+          <div class="dd"><b>AI側の話</b>。壊れず、忘れず、長時間安定して仕事を続ける「耐久性」を作る。</div>
+        </div>
+        <div class="mi" style="border-left:4px solid #d97706;">
+          <div class="tt" style="color:#d97706;">やりたいことだけ伝える仕組み</div>
+          <div class="dd"><b>人間側の話</b>。細かい指示なしで「目的」だけ伝えれば、あとは全部AIが勝手にやる。</div>
+        </div>
+      </div>
+      <p class="xs" style="margin-top:10px;">この2つを両方作ると →「目的だけ伝えて、数日放置で成果が出る」状態が完成します。</p>
+    </div>`;
+}
+
+// ── 8. ビジネス ──
+function P8(){
+  return `
+    <div class="cbx" style="background:linear-gradient(135deg,#ecfdf5,#f0fdfa);border-color:#6ee7b7;">
+      <h3 style="color:#065f46;">ビジネスの形：「目的 → 自動化」一括サービス</h3>
+      <p>ただの「AI導入のお手伝い」ではなく、<br><b>「お客さんの目的を聞く → 安全装置を作る → 毎月運用代行する」</b>までを一気通貫で提供します。</p>
+    </div>
+
+    <div class="ph2" style="background:#eff6ff;border-color:#93c5fd;">
+      <span class="p5">一括料金</span>
+      <div class="p1">ステップ 1</div>
+      <div class="p2">お客さんの「やりたいこと」を聞き出す</div>
+      <div class="p3">225万〜750万円</div>
+      <div class="p4">最大の壁 = <b>「お客さん自身が業務を説明できない問題」</b>をAI自身が解決。<br>Zoom録画やSlack履歴をAIが自動分析して、業務フローを可視化。従来2〜4週間かかる作業が3〜7日に短縮。</div>
+    </div>
+    <div class="ph2" style="background:#faf5ff;border-color:#d8b4fe;">
+      <span class="p5">プロジェクト料金</span>
+      <div class="p1">ステップ 2</div>
+      <div class="p2">安全装置（ハーネス）を構築する</div>
+      <div class="p3">1,200万〜3,750万円</div>
+      <div class="p4">名簿・自動チェック・品質検査官・自己改善の4つの道具を、お客さん専用にカスタム構築。AIチームの設計・初期運用まで含む。</div>
+    </div>
+    <div class="ph2" style="background:#fffbeb;border-color:#fcd34d;">
+      <span class="p5">月額サブスク</span>
+      <div class="p1">ステップ 3</div>
+      <div class="p2">毎月の運用を代行する（一番大事！）</div>
+      <div class="p3">月120万〜450万円</div>
+      <div class="p4">AI軍団の監視・改善・進化を代行。<b>作って終わりではなく、毎月お金が入り続ける</b>ビジネスモデル。AIの利用料の10〜20%を上乗せ。</div>
+    </div>
+
+    <div class="cbx" style="background:#fefce8;border-color:#fde047;">
+      <h3 style="color:#854d0e;">最大の壁「暗黙知」をAIで解決</h3>
+      <p class="sm" style="margin-bottom:10px;">企業には「ベテランだけが知っている暗黙のルール」がたくさんあります。<br>これを人間がヒアリングすると大変ですが、<b>AI自身が自動で聞き出してくれる</b>仕組みを作ります。</p>
+      <div class="g3">
+        <div class="mi" style="text-align:center;"><div style="font-size:24px;margin-bottom:4px;">🎥</div><div class="dd">会議の録画を文字に起こして自動分析</div></div>
+        <div class="mi" style="text-align:center;"><div style="font-size:24px;margin-bottom:4px;">💬</div><div class="dd">チャットやExcelから業務フローを自動抽出</div></div>
+        <div class="mi" style="text-align:center;"><div style="font-size:24px;margin-bottom:4px;">❓</div><div class="dd">足りない情報はAIが自動で追加質問</div></div>
+      </div>
+    </div>`;
+}
+
+// ── 9. 競合 ──
+function P9(){
+  return `
+    <div class="bx">
+      <p>この「目的を聞く → 安全装置を作る → 運用代行する」を<b>完全に同じ形でやっている会社は、まだほぼ存在しません</b>。<br>以下は「近いことをやっている会社」の一覧です。</p>
+    </div>
+
+    ${[
+      ['🇺🇸 Sierra（シエラ）','評価額 約1.5兆円','お客様対応の自動化AI。返品処理や契約更新など。','お客様対応だけに特化。経理・人事など幅広い業務はやっていない。'],
+      ['🇺🇸 Aisera（アイセラ）','—','IT・人事・経理のサポートを複数AIで自動化。','海外向け製品。日本語対応や日本企業の商習慣への理解が弱い。'],
+      ['🇺🇸 UiPath（ユーアイパス）','大企業','もともと「単純作業の自動化（RPA）」の会社で、AI方向に転換中。','昔ながらの自動化が中心。最新のAIエージェント技術とは差がある。'],
+      ['🇺🇸 Cognition / Devin','評価額 約4.35兆円','プログラミングを自動で書くAI。','プログラミング専門。経営全般の業務には向かない。'],
+      ['🇨🇳 Alibaba / Baidu','超巨大企業','ネット通販・物流・工場向けのAI基盤。','巨大企業・インフラ向け。中小企業のホワイトカラー業務は対象外。'],
+    ].map(c=>`<div class="cp"><div class="c1">${c[0]}<span style="font-size:11px;color:#94a3b8;margin-left:8px;">${c[1]}</span></div><div class="c2">${c[2]}</div><div class="c3">→ 差別化ポイント：${c[3]}</div></div>`).join('')}
+
+    <div class="cbx" style="background:#f0fdf4;border-color:#86efac;margin-top:16px;">
+      <h3 style="color:#166534;">あなた（Elefant）が勝てるポイント</h3>
+      <div class="g2" style="margin-top:10px;">
+        ${[
+          ['自分で実践済み','「うちの会社はAIだけで回しています」と証明できる'],
+          ['聞き出しもAI化','お客さんの暗黙知を自動で見つけてくれる'],
+          ['日本に特化','「業務が整理されてない」日本企業の課題を理解している'],
+          ['毎月お金が入る仕組み','作って終わりではなく、運用代行で安定収入'],
+        ].map(d=>`<div class="mi"><div class="tt" style="color:#166534;">${d[0]}</div><div class="dd">${d[1]}</div></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="ib" style="background:#f8fafc;border-color:#e2e8f0;">
+      <p class="sm"><b>結論：</b>今ならまだライバルが少なく、先に始めた者が勝ちやすい市場です。ただし海外の大企業が近い領域に入ってきているので、<b>スピードが命</b>です。</p>
+    </div>`;
+}
+
+R();
+</script>
+</body>
+</html>
