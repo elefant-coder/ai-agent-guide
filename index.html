@@ -98,6 +98,9 @@ b,.bold{font-weight:700;}
 .lev .lv{font-size:11px;font-weight:800;opacity:.55;width:56px;flex-shrink:0;}
 .lev .nm{font-weight:800;font-size:14px;} .lev .dc{font-size:12px;opacity:.65;margin-left:auto;}
 
+table{border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;}
+table th,table td{text-align:left;}
+
 @media(max-width:768px){
   .mbtn{display:block;}
   .side{display:none;position:fixed;top:54px;left:0;right:0;bottom:0;width:100%;z-index:90;height:auto;}
@@ -135,6 +138,7 @@ const S=[
   {id:'evolution',ic:'📈',t:'技術の進化の歴史',s:'指示の時代 → 放置の時代へ'},
   {id:'business',ic:'💼',t:'ビジネスにするには',s:'サービスとして売る方法'},
   {id:'competitors',ic:'🌍',t:'ライバル企業マップ',s:'海外の似た会社と差別化'},
+  {id:'agent-game',ic:'🎮',t:'エージェントゲームとは',s:'AIが自分で考えて動く仕組み'},
 ];
 let A='overview',TS=0,HT=0;
 function nav(id){A=id;document.getElementById('side').classList.remove('open');R();}
@@ -156,6 +160,7 @@ function G(id){
     case 'evolution': return P7();
     case 'business': return P8();
     case 'competitors': return P9();
+    case 'agent-game': return P10();
   }
 }
 
@@ -505,6 +510,288 @@ function P9(){
     <div class="ib" style="background:#f8fafc;border-color:#e2e8f0;">
       <p class="sm"><b>結論：</b>今ならまだライバルが少なく、先に始めた者が勝ちやすい市場です。ただし海外の大企業が近い領域に入ってきているので、<b>スピードが命</b>です。</p>
     </div>`;
+}
+
+// ── 10. エージェントゲーム ──
+let AG=0;
+function sAG(n){AG=n;R();}
+function P10(){
+  const loop=[
+    {n:'1',t:'考える（Think）',ic:'🧠',d:'状況を見て「次に何をすべきか」を判断する',ex:'「お客さんが"売上データを出して"と言った。まずExcelを開こう」',bg:'#eef2ff',bc:'#818cf8',tc:'#3730a3'},
+    {n:'2',t:'道具を使う（Act）',ic:'🔧',d:'ファイルを開く、検索する、計算するなど「実際の行動」をとる',ex:'「Excelファイルを開いて、3月の売上列を合計する」',bg:'#f0fdf4',bc:'#4ade80',tc:'#166534'},
+    {n:'3',t:'結果を見る（Observe）',ic:'👀',d:'行動の結果を確認する。成功？失敗？次に何が必要？',ex:'「合計は1,250万円だった。グラフも必要かな？」',bg:'#fffbeb',bc:'#fbbf24',tc:'#92400e'},
+    {n:'4',t:'繰り返す（Loop）',ic:'🔄',d:'目的を達成するまで①→②→③を繰り返す',ex:'「グラフを作って、レポートにまとめて、メールで送る…完了！」',bg:'#faf5ff',bc:'#c084fc',tc:'#6b21a8'},
+  ];
+
+  const tools=[
+    {ic:'📂',n:'ファイル操作',d:'読む・書く・作る・消す',ex:'レポート作成、データ整理'},
+    {ic:'🔍',n:'検索',d:'ネットやファイルの中を探す',ex:'最新ニュース取得、コード検索'},
+    {ic:'💬',n:'会話',d:'人間やほかのAIと話す',ex:'質問する、報告する、相談する'},
+    {ic:'🧮',n:'計算・分析',d:'データを集計・グラフ化',ex:'売上分析、予測計算'},
+    {ic:'🌐',n:'外部サービス連携',d:'メール、Slack、カレンダー等',ex:'メール送信、予定登録'},
+    {ic:'💻',n:'コマンド実行',d:'プログラムを動かす',ex:'テスト実行、サーバー起動'},
+  ];
+
+  const levels=[
+    {lv:'Lv.1',n:'おつかいロボット',d:'言われた1つのことだけやる',ex:'「このファイルを開いて」→ 開く。それだけ。',stars:'⭐',bg:'#f8fafc',bc:'#cbd5e1'},
+    {lv:'Lv.2',n:'気が利く秘書',d:'文脈を読んで+αの行動をする',ex:'「会議の準備して」→ 資料作成＋参加者への連絡＋部屋予約',stars:'⭐⭐',bg:'#eff6ff',bc:'#93c5fd'},
+    {lv:'Lv.3',n:'チームリーダー',d:'他のAIに仕事を振って管理する',ex:'「市場調査して」→ 調査AI・分析AI・レポートAIを同時に動かす',stars:'⭐⭐⭐',bg:'#f0fdf4',bc:'#86efac'},
+    {lv:'Lv.4',n:'自律型マネージャー',d:'目的だけ伝えれば、計画から実行まで全部自分でやる',ex:'「売上を上げたい」→ 原因分析→施策立案→実行→効果測定を自動で',stars:'⭐⭐⭐⭐',bg:'#faf5ff',bc:'#d8b4fe'},
+    {lv:'Lv.5',n:'経営パートナー',d:'長期間、自分で判断し続ける。人間は最終確認だけ',ex:'「会社の経費を最適化し続けて」→ 毎月分析→改善→報告を自動ループ',stars:'⭐⭐⭐⭐⭐',bg:'#fffbeb',bc:'#fcd34d'},
+  ];
+
+  const vs=[
+    {a:'従来のプログラム',b:'AIエージェント',items:[
+      {q:'指示の仕方',a:'手順を1つずつ全部書く',b:'目的だけ伝える'},
+      {q:'想定外のとき',a:'エラーで止まる',b:'自分で考えて対応する'},
+      {q:'道具の使い方',a:'決められた通りにしか使えない',b:'状況に応じて選ぶ'},
+      {q:'学習能力',a:'なし（書き換えない限り同じ）',b:'失敗から学んで改善する'},
+      {q:'例え',a:'自動販売機',b:'人間の秘書'},
+    ]},
+  ];
+
+  const tabs=[
+    {ic:'🔄',t:'基本ループ',idx:0},
+    {ic:'🛠️',t:'道具箱',idx:1},
+    {ic:'📊',t:'レベル別',idx:2},
+    {ic:'⚔️',t:'従来との違い',idx:3},
+    {ic:'🏗️',t:'実際の動き方',idx:4},
+  ];
+
+  let html=`
+    <div class="cbx" style="background:linear-gradient(135deg,#eef2ff,#fef3c7);border-color:#a5b4fc;padding:24px;">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div style="font-size:56px;">🎮</div>
+        <div style="flex:1;min-width:200px;">
+          <h3 style="color:#312e81;font-size:20px;">エージェントゲームって何？</h3>
+          <p style="font-size:15px;margin-top:6px;">AIが<b>「自分で考えて → 道具を使って → 結果を見て → また考える」</b>を繰り返して、目的を達成する仕組みのこと。<br>まるでRPGの主人公が、<b>自分で判断しながら冒険を進める</b>のと同じです。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cbx" style="background:#fff;border-color:#e2e8f0;margin-bottom:20px;">
+      <h3 style="margin-bottom:10px;">ひとことで言うと…</h3>
+      <div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);border-radius:14px;padding:20px;text-align:center;">
+        <div style="color:#fff;font-size:18px;font-weight:800;line-height:1.8;">
+          従来のAI = 「聞かれたら答える」だけの<span style="background:rgba(255,255,255,.2);padding:2px 10px;border-radius:6px;">辞書</span><br>
+          エージェント = 「自分で考えて行動する」<span style="background:rgba(255,255,255,.2);padding:2px 10px;border-radius:6px;">秘書</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tbs">${tabs.map((tb,i)=>`<button class="tb ${AG===i?'c'+Math.min(i,3):''}" onclick="sAG(${i})"><span class="ti">${tb.ic}</span>${tb.t}</button>`).join('')}</div>`;
+
+  if(AG===0){
+    html+=`
+    <div class="bx">
+      <h3 style="margin-bottom:6px;">エージェントの「考える→動く」ループ</h3>
+      <p class="xs" style="margin-bottom:16px;">RPGでキャラクターが「周りを見る→行動を選ぶ→結果を確認→次の行動…」と動くのと同じ仕組みです。</p>
+
+      <div style="position:relative;">
+        ${loop.map(s=>`
+          <div class="fs" style="background:${s.bg};border-color:${s.bc};">
+            <div class="fn2" style="background:${s.bg};border-color:${s.bc};color:${s.tc};font-size:18px;">${s.ic}</div>
+            <div style="flex:1;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                <span style="background:${s.bc};color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;">STEP ${s.n}</span>
+                <b style="font-size:15px;color:${s.tc};">${s.t}</b>
+              </div>
+              <div style="font-size:13px;color:#475569;margin-bottom:6px;">${s.d}</div>
+              <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;font-size:12px;color:#64748b;">
+                <b style="color:#94a3b8;">例：</b>${s.ex}
+              </div>
+            </div>
+          </div>
+        `).join('<div style="text-align:center;color:#cbd5e1;font-size:16px;margin:-4px 0;">↓</div>')}
+        <div style="text-align:center;margin-top:8px;">
+          <div style="display:inline-block;background:linear-gradient(135deg,#818cf8,#c084fc);color:#fff;padding:8px 20px;border-radius:99px;font-size:13px;font-weight:800;">🔄 目的達成まで繰り返す！</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cbx" style="background:#f0fdf4;border-color:#86efac;">
+      <h3 style="color:#166534;">RPGに例えると…</h3>
+      <div class="g2" style="margin-top:10px;">
+        <div class="mi" style="text-align:center;border-left:4px solid #4f46e5;">
+          <div style="font-size:32px;margin-bottom:6px;">🎮</div>
+          <div class="tt">RPGの主人公</div>
+          <div class="dd">マップを見る → 敵と戦う → アイテムを拾う → 次の町へ → ボスを倒す</div>
+        </div>
+        <div class="mi" style="text-align:center;border-left:4px solid #7c3aed;">
+          <div style="font-size:32px;margin-bottom:6px;">🤖</div>
+          <div class="tt">AIエージェント</div>
+          <div class="dd">状況を見る → 道具を使う → 結果を確認 → 次の作業 → 目的達成！</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if(AG===1){
+    html+=`
+    <div class="bx">
+      <h3 style="margin-bottom:6px;">エージェントが使える「道具」一覧</h3>
+      <p class="xs" style="margin-bottom:16px;">RPGの主人公が剣・盾・魔法を使い分けるように、AIエージェントも<b>状況に応じて最適な道具を選ぶ</b>ことができます。</p>
+      <div class="g3">
+        ${tools.map(t=>`
+          <div class="mi" style="text-align:center;">
+            <div style="font-size:36px;margin-bottom:8px;">${t.ic}</div>
+            <div class="tt">${t.n}</div>
+            <div style="font-size:12px;color:#475569;font-weight:600;margin-bottom:4px;">${t.d}</div>
+            <div style="font-size:11px;background:#f1f5f9;padding:4px 8px;border-radius:6px;color:#64748b;">例: ${t.ex}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="cbx" style="background:#fefce8;border-color:#fde047;">
+      <h3 style="color:#854d0e;">道具選びの判断フロー</h3>
+      <div style="background:#fff;border-radius:12px;padding:16px;margin-top:10px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+          <div style="background:#4f46e5;color:#fff;padding:10px 24px;border-radius:99px;font-weight:800;font-size:14px;">お客さん:「先月の売上まとめて」</div>
+          <div style="color:#cbd5e1;font-size:14px;">↓ 考える</div>
+          <div style="background:#eef2ff;border:2px solid #818cf8;padding:10px 20px;border-radius:12px;font-size:13px;font-weight:700;color:#3730a3;">「Excelを開いて→集計して→グラフにしよう」</div>
+          <div style="color:#cbd5e1;font-size:14px;">↓ 道具を選ぶ</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <span style="background:#f0fdf4;border:1px solid #86efac;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;">📂 ファイルを開く</span>
+            <span style="background:#f0fdf4;border:1px solid #86efac;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;">🧮 合計を計算</span>
+            <span style="background:#f0fdf4;border:1px solid #86efac;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;">📊 グラフを作る</span>
+          </div>
+          <div style="color:#cbd5e1;font-size:14px;">↓ 結果を確認</div>
+          <div style="background:#f0fdf4;border:2px solid #4ade80;padding:10px 20px;border-radius:12px;font-size:13px;font-weight:700;color:#166534;">✅「先月の売上は1,250万円です。グラフ付きレポートを作りました」</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if(AG===2){
+    html+=`
+    <div class="bx">
+      <h3 style="margin-bottom:6px;">エージェントの「成長レベル」</h3>
+      <p class="xs" style="margin-bottom:16px;">同じAIでも、<b>仕組みの作り込み次第</b>でレベルが変わります。ゲームのキャラ育成と同じです。</p>
+
+      ${levels.map(l=>`
+        <div style="background:${l.bg};border:2px solid ${l.bc};border-radius:14px;padding:16px;margin-bottom:10px;display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;">
+          <div style="text-align:center;min-width:70px;">
+            <div style="font-size:13px;font-weight:800;color:#64748b;">${l.lv}</div>
+            <div style="font-size:16px;margin-top:2px;">${l.stars}</div>
+          </div>
+          <div style="flex:1;min-width:200px;">
+            <div style="font-weight:800;font-size:15px;margin-bottom:4px;">${l.n}</div>
+            <div style="font-size:13px;color:#475569;margin-bottom:6px;">${l.d}</div>
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;font-size:12px;color:#64748b;">
+              <b style="color:#94a3b8;">例：</b>${l.ex}
+            </div>
+          </div>
+        </div>
+      `).join('')}
+
+      <div style="text-align:center;margin-top:16px;">
+        <div style="display:inline-block;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff;padding:10px 24px;border-radius:99px;font-size:14px;font-weight:800;">このガイドで目指すのは Lv.3〜4！</div>
+      </div>
+    </div>`;
+  }
+
+  if(AG===3){
+    html+=`
+    <div class="bx">
+      <h3 style="margin-bottom:14px;">従来のプログラム vs AIエージェント</h3>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+          <tr style="background:#f8fafc;">
+            <th style="padding:12px;text-align:left;border-bottom:2px solid #e2e8f0;font-size:12px;color:#94a3b8;width:20%;">比較項目</th>
+            <th style="padding:12px;text-align:left;border-bottom:2px solid #e2e8f0;width:40%;">
+              <span style="background:#fee2e2;color:#991b1b;padding:3px 10px;border-radius:6px;font-weight:800;font-size:11px;">従来のプログラム</span>
+            </th>
+            <th style="padding:12px;text-align:left;border-bottom:2px solid #e2e8f0;width:40%;">
+              <span style="background:#dbeafe;color:#1e40af;padding:3px 10px;border-radius:6px;font-weight:800;font-size:11px;">AIエージェント</span>
+            </th>
+          </tr>
+          ${vs[0].items.map((r,i)=>`
+            <tr style="background:${i%2===0?'#fff':'#f8fafc'};">
+              <td style="padding:10px 12px;border-bottom:1px solid #f1f5f9;font-weight:700;color:#64748b;">${r.q}</td>
+              <td style="padding:10px 12px;border-bottom:1px solid #f1f5f9;color:#991b1b;">${r.a}</td>
+              <td style="padding:10px 12px;border-bottom:1px solid #f1f5f9;color:#1e40af;font-weight:600;">${r.b}</td>
+            </tr>
+          `).join('')}
+        </table>
+      </div>
+    </div>
+
+    <div class="g2" style="margin-top:4px;">
+      <div class="cbx" style="background:#fef2f2;border-color:#fca5a5;text-align:center;">
+        <div style="font-size:48px;margin-bottom:8px;">🏧</div>
+        <h3 style="color:#991b1b;">従来のプログラム</h3>
+        <p class="xs">= <b>自動販売機</b><br>ボタンを押せば出てくる。<br>でもメニューにないものは絶対に出ない。</p>
+      </div>
+      <div class="cbx" style="background:#eef2ff;border-color:#a5b4fc;text-align:center;">
+        <div style="font-size:48px;margin-bottom:8px;">🧑‍💼</div>
+        <h3 style="color:#312e81;">AIエージェント</h3>
+        <p class="xs">= <b>人間の秘書</b><br>「いい感じにやっといて」で通じる。<br>想定外のことにも自分で対応する。</p>
+      </div>
+    </div>`;
+  }
+
+  if(AG===4){
+    html+=`
+    <div class="bx">
+      <h3 style="margin-bottom:8px;">実際のエージェントの動き方（具体例）</h3>
+      <p class="xs" style="margin-bottom:16px;">「来週の会議の準備をして」と頼んだ場合、エージェントはこう動きます。</p>
+
+      <div style="background:linear-gradient(135deg,#1e1b4b,#312e81);border-radius:16px;padding:20px;color:#fff;">
+        <div style="font-size:12px;color:#a5b4fc;font-weight:800;margin-bottom:12px;">AGENT GAME LOG — リアルタイム実行記録</div>
+
+        ${[
+          {step:1,think:'「会議の準備」には何が必要か考える…',act:'📅 カレンダーを確認',result:'来週水曜14:00〜 定例会議を発見',ic:'🧠'},
+          {step:2,think:'参加者は誰か確認しよう',act:'👥 参加者リストを取得',result:'田中さん、鈴木さん、佐藤さんの3名',ic:'🔍'},
+          {step:3,think:'前回の議事録から今回のアジェンダを作ろう',act:'📄 前回の議事録を読み込み',result:'未完了タスク3件を発見',ic:'📂'},
+          {step:4,think:'アジェンダのドラフトを作成',act:'✍️ 議事録テンプレートにアジェンダを記入',result:'アジェンダ完成（5項目）',ic:'📝'},
+          {step:5,think:'参加者に事前共有しよう',act:'📧 参加者全員にメール送信',result:'3名に送信完了',ic:'💬'},
+          {step:6,think:'会議室の予約も確認しておこう（+αの気配り）',act:'🏢 会議室の空き状況を確認',result:'B会議室を予約済みであることを確認',ic:'✨'},
+        ].map(s=>`
+          <div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.1);">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+              <span style="background:rgba(255,255,255,.15);padding:2px 8px;border-radius:4px;font-size:11px;font-weight:800;">STEP ${s.step}</span>
+              <span>${s.ic}</span>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <div style="flex:1;min-width:140px;">
+                <div style="font-size:10px;color:#a5b4fc;font-weight:800;margin-bottom:2px;">THINK</div>
+                <div style="font-size:12px;color:#c7d2fe;">${s.think}</div>
+              </div>
+              <div style="flex:1;min-width:140px;">
+                <div style="font-size:10px;color:#86efac;font-weight:800;margin-bottom:2px;">ACT</div>
+                <div style="font-size:12px;color:#bbf7d0;">${s.act}</div>
+              </div>
+              <div style="flex:1;min-width:140px;">
+                <div style="font-size:10px;color:#fde68a;font-weight:800;margin-bottom:2px;">OBSERVE</div>
+                <div style="font-size:12px;color:#fef08a;">${s.result}</div>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+
+        <div style="text-align:center;padding-top:8px;">
+          <div style="display:inline-block;background:linear-gradient(135deg,#4ade80,#22c55e);color:#fff;padding:8px 24px;border-radius:99px;font-size:13px;font-weight:800;">✅ MISSION COMPLETE — 全6ステップ自動完了</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cbx" style="background:#fffbeb;border-color:#fcd34d;">
+      <h3 style="color:#92400e;">ここがスゴイ！</h3>
+      <div class="g2" style="margin-top:10px;">
+        <div class="mi" style="border-left:4px solid #f59e0b;">
+          <div class="tt" style="color:#92400e;">+αの行動</div>
+          <div class="dd">STEP 6は頼まれていない。でもエージェントが<b>「やったほうがいい」と自分で判断</b>して実行した。</div>
+        </div>
+        <div class="mi" style="border-left:4px solid #f59e0b;">
+          <div class="tt" style="color:#92400e;">道具の使い分け</div>
+          <div class="dd">カレンダー、ファイル、メール… <b>6種類の道具を自動で使い分け</b>ている。</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  return html;
 }
 
 R();
